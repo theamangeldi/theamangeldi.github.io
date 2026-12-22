@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amangeldi Orazbaev — Ijodkor dasturchi</title>
+<meta name="description" content="Amangeldi Orazbaev — veb-dasturchi. Chiroyli va tez ishlaydigan saytlar, o'yinlar va ta'lim platformalari portfoliosi.">
+<meta name="theme-color" content="#07060a">
+<link rel="canonical" href="https://theamangeldi.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theamangeldi.github.io/">
+<meta property="og:title" content="Amangeldi Orazbaev — Ijodkor dasturchi">
+<meta property="og:description" content="Chiroyli va tez ishlaydigan saytlar, o'yinlar va ta'lim platformalari.">
+<meta property="og:image" content="https://theamangeldi.github.io/img/og.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2307060a'/%3E%3Cpath d='M14 48 28 16h8l14 32h-9l-3-7H26l-3 7zm15-14h6l-3-8z' fill='%23c4a7ff'/%3E%3C/svg%3E">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07060a; --fg:#ece9f2; --muted:#a29db0; --accent:#8b5cf6; --accent2:#c4a7ff; --line:#1f1c27;
+    --display:"Lexend","Segoe UI",Arial,sans-serif; --head:84px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--fg);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden;overflow-x:clip}
+  body.locked{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,h4{font-family:var(--display)}
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:5px;border-radius:4px}
+  .skip{position:fixed;left:16px;top:-80px;z-index:60;background:var(--accent2);color:#111;padding:12px 18px;border-radius:8px;font-family:var(--display)}
+  .skip:focus{top:16px}
+
+  /* ---------- Loader ---------- */
+  #loader{position:fixed;inset:0;background:#e9e5ee;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;
+          transition:clip-path 1s cubic-bezier(.77,0,.18,1),visibility 0s 1s;clip-path:circle(150% at 50% 50%)}
+  #loader.done{clip-path:circle(0% at 50% 50%);visibility:hidden;pointer-events:none}
+  #loader .brand{position:absolute;top:28px;left:5vw;font:600 18px var(--display);color:#111}
+  #loader .bars{position:absolute;top:24px;right:5vw;display:flex;gap:10px;align-items:flex-end;height:46px}
+  #loader .bars i{width:4px;background:#111;animation:bar 1s ease-in-out infinite alternate}
+  #loader .bars i:nth-child(2){animation-delay:-.3s}#loader .bars i:nth-child(3){animation-delay:-.6s}#loader .bars i:nth-child(4){animation-delay:-.9s}
+  @keyframes bar{from{height:12px}to{height:40px}}
+  .marquee{position:absolute;left:0;white-space:nowrap;font:600 clamp(40px,7vw,90px)/1 var(--display);color:#0a0a0a;animation:slide 14s linear infinite}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .pill{position:relative;z-index:2;background:#000;color:#fff;border-radius:60px;padding:clamp(20px,3vw,28px) clamp(26px,4vw,46px);display:flex;gap:clamp(18px,3vw,36px);align-items:center;
+        font:500 clamp(16px,2vw,20px) var(--display);box-shadow:0 20px 40px #0004,-6px -4px 0 -2px var(--accent)}
+  .pill #pct{color:#aaa;min-width:4.4em;font-variant-numeric:tabular-nums}
+  .pill #pct::after{content:"";display:inline-block;width:.6em;height:1.1em;background:#fff;margin-left:3px;vertical-align:middle;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- Cursor + ambient glows ---------- */
+  #cursor,.glow{display:none}
+  #cursor{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent2);pointer-events:none;z-index:99;mix-blend-mode:difference}
+  #cursor::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;transition:transform .25s}
+  #cursor.big::after{transform:scale(4.6)}
+  .glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,#8b5cf640,transparent 65%);pointer-events:none;z-index:0}
+  .edge{position:fixed;border-radius:50%;filter:blur(40px);pointer-events:none;z-index:0}
+  .edge.tl{width:160px;height:160px;left:-80px;top:-80px;background:#b794f6aa}
+  .edge.r{width:220px;height:420px;right:-160px;top:30vh;background:#9f67ff88;animation:pulse 6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.5;transform:translateY(40px)}}
+  /* maxsus kursor faqat sichqoncha bor va JS ishlagan joyda */
+  @media (hover:hover) and (pointer:fine){
+    .mouse,.mouse a,.mouse button{cursor:none}
+    .mouse #cursor,.mouse .glow{display:block}
+  }
+
+  /* ---------- Nav ---------- */
+  header{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 5vw;height:var(--head);z-index:30;font-size:14px;letter-spacing:.08em}
+  header::before{content:"";position:absolute;inset:0 0 -24px;z-index:-1;background:linear-gradient(var(--bg) 55%,transparent);opacity:0;transition:opacity .3s;pointer-events:none}
+  header.solid::before{opacity:1}
+  header .logo{font:600 18px var(--display);letter-spacing:0;justify-self:start;padding:10px 0}
+  header .mail{color:var(--muted);font-family:var(--display);letter-spacing:.02em;transition:color .3s}
+  header .mail:hover{color:var(--accent2)}
+  header nav{display:flex;gap:36px;justify-self:end}
+  header nav a{position:relative;overflow:hidden;display:inline-block;height:1.4em;line-height:1.4em;font-family:var(--display)}
+  header nav a span{display:block;transition:transform .35s}
+  header nav a span::after{content:attr(data-t);display:block;height:1.4em;color:var(--accent2)}
+  header nav a:hover span,header nav a.on span{transform:translateY(-1.4em)}
+  #burger{display:none}
+  .socials{position:fixed;left:calc(5vw - 9px);bottom:6vh;display:flex;flex-direction:column;gap:10px;z-index:20;transition:opacity .4s,visibility .4s}
+  .socials.hide{opacity:0;visibility:hidden}
+  .socials a{opacity:.6;transition:.3s;padding:9px;line-height:0}
+  .socials a:hover{opacity:1;color:var(--accent2);transform:scale(1.15)}
+  .socials svg{width:26px;height:26px;fill:currentColor}
+
+  section{position:relative;z-index:1;padding:72px 10vw}
+
+  /* ---------- Hero ---------- */
+  #hero{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1vw;padding-top:100px;padding-bottom:90px}
+  .hello,.role p{font:300 clamp(16px,1.6vw,22px) var(--display);color:var(--accent2);margin-bottom:6px}
+  .name{font-size:clamp(34px,4.2vw,84px);line-height:1;font-weight:600;letter-spacing:-.01em}
+  .name span{display:block}
+  .role{text-align:right}
+  .roller{--h:clamp(30px,3.3vw,64px);height:calc(var(--h)*1.15);overflow:hidden;font:600 var(--h)/1.15 var(--display)}
+  .roller div{animation:roll 6s cubic-bezier(.7,0,.3,1) infinite}
+  .roller span{display:block;height:calc(var(--h)*1.15);background:linear-gradient(90deg,#fff,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  @keyframes roll{0%,40%{transform:translateY(0)}50%,90%{transform:translateY(-50%)}100%{transform:translateY(0)}}
+  .cta{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;z-index:2}
+  .btn{font:500 15px var(--display);padding:14px 26px;border-radius:100px;border:1px solid #3a3350;background:#0d0b14cc;transition:.3s}
+  .btn:hover{border-color:var(--accent2);color:var(--accent2)}
+  .btn.main{background:var(--accent2);border-color:var(--accent2);color:#120c20}
+  .btn.main:hover{background:#fff;border-color:#fff;color:#120c20}
+  .avatar{width:min(clamp(240px,28vw,420px),60svh);aspect-ratio:1;border-radius:50%;position:relative;animation:float 6s ease-in-out infinite;display:grid;place-items:center;
+       background:radial-gradient(circle at 32% 28%,#e3d4ff,#8b5cf6 40%,#2a1450 72%,#0d0717);box-shadow:0 0 140px #7c3aed55,inset -30px -40px 90px #000a}
+  .avatar::after{content:"";position:absolute;inset:-20px;border-radius:50%;border:1px dashed #c4a7ff40;animation:spin 30s linear infinite}
+  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:50%;border:3px solid #8b5cf6aa}
+  .avatar b{font:700 clamp(60px,7vw,120px) var(--display);color:#fff;mix-blend-mode:overlay}
+  .avatar.wait,.avatar.is3d{background:none;box-shadow:none;border-radius:0;aspect-ratio:1/1.08;width:min(clamp(290px,37vw,640px),66svh);margin:0 -6vw;animation:none}
+  .avatar.wait::after,.avatar.is3d::after{display:none}
+  .avatar.is3d::before{content:"";position:absolute;left:50%;top:45%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+       background:radial-gradient(circle,#7c3aed55,transparent 65%);z-index:-1}
+  .avatar canvas{position:absolute;inset:0;clip-path:inset(0 0 3px);width:100%!important;height:100%!important;
+       --a:linear-gradient(to bottom,#000 72%,transparent 97%);--b:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent);
+       -webkit-mask-image:var(--a),var(--b);-webkit-mask-composite:source-in;mask-image:var(--a),var(--b);mask-composite:intersect;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  @keyframes float{50%{transform:translateY(-16px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Shared ---------- */
+  .title{font:400 clamp(32px,3.7vw,54px)/1.1 var(--display);margin-bottom:44px;letter-spacing:-.01em}
+  .title em{font-style:normal;color:var(--accent2)}
+  .center{text-align:center}
+  .js .reveal{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* ---------- About ---------- */
+  #about{display:grid;grid-template-columns:1fr 1.4fr;gap:6vw;align-items:start}
+  #about .title{margin:0}
+  #about p{font:300 clamp(17px,1.55vw,23px)/1.55 var(--display);text-wrap:pretty}
+
+  /* ---------- Career ---------- */
+  .timeline{position:relative;max-width:960px;margin:auto}
+  .timeline::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(transparent,var(--line) 10%)}
+  .timeline .fill{position:absolute;left:50%;top:0;width:2px;height:100%}
+  .timeline .fill::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,var(--accent2));transform:scaleY(var(--k,0));transform-origin:top}
+  .timeline .fill::after{content:"";position:absolute;top:calc(var(--k,0)*100% - 6px);left:-5px;width:12px;height:12px;border-radius:50%;background:var(--accent2);box-shadow:0 0 20px var(--accent),0 0 40px var(--accent)}
+  .job{display:grid;grid-template-columns:1fr 1fr;padding-bottom:44px;align-items:start}
+  .job:last-child{padding-bottom:8px}
+  .job .left{display:flex;justify-content:space-between;gap:20px;padding-right:50px}
+  .job h3{font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.2}
+  .job h4{color:var(--accent2);font-weight:300;margin-top:6px;font-size:15px}
+  .job .year{font:500 clamp(20px,1.7vw,27px)/1.2 var(--display);text-align:right;white-space:nowrap}
+  .job p{color:#cfcbd8;line-height:1.65;padding-left:50px;font-size:15px}
+
+  /* ---------- Work: vertikal skrollda gorizontal suriladi ---------- */
+  #work{padding:0}
+  #work .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:var(--head)}
+  #work .title{padding:0 10vw;margin-bottom:min(34px,3svh);font-size:min(clamp(32px,3.7vw,54px),8svh)}
+  .track{position:relative;z-index:25;background:var(--bg);display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);will-change:transform;width:max-content;min-width:100%}
+  .card{width:min(clamp(340px,36vw,560px),76svh);padding:min(36px,3.4svh) 3.4vw;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:min(28px,2.6svh)}
+  .card:first-child{margin-left:10vw;border-left:1px solid var(--line)}
+  .card:last-child{margin-right:10vw}
+  .card.flip{flex-direction:column-reverse;justify-content:flex-end}
+  .card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .card .num{font:600 clamp(34px,3.2vw,50px)/1 var(--display)}
+  .card .meta{text-align:right}
+  .card .meta h3{font-size:19px;font-weight:500}
+  .card .meta p,.card .tools{color:var(--muted);font-size:14px;margin-top:6px}
+  .card .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:min(20px,1.8svh)}
+  .card .foot .tools{margin:0}
+  .card .open{font:500 14px var(--display);color:var(--accent2);white-space:nowrap;padding:8px 0}
+  .card .open:hover{text-decoration:underline;text-underline-offset:5px}
+  .shot{display:block;aspect-ratio:16/10;border-radius:8px;overflow:hidden;position:relative;transition:transform .5s,box-shadow .5s;background:#14111d}
+  .card:hover .shot{transform:scale(1.02);box-shadow:0 16px 60px #7c3aed44}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover}
+  .mock{width:100%;height:100%;display:flex;flex-direction:column;background:var(--g)}
+  .mock .bar{height:22px;background:#0006;display:flex;gap:6px;align-items:center;padding:0 10px}
+  .mock .bar i{width:8px;height:8px;border-radius:50%;background:#fff6}
+  .mock .body{flex:1;display:grid;place-items:center;font:600 clamp(18px,1.8vw,28px) var(--display);color:#fff;text-align:center;padding:10px}
+
+  /* ---------- Stack ---------- */
+  .stack{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:820px;margin:auto;list-style:none}
+  .chip{padding:12px 22px;border:1px solid #2c2838;border-radius:100px;font:500 16px var(--display);background:radial-gradient(circle at 30% 20%,#ffffff12,#ffffff03);
+        transition:border-color .3s,background .3s,box-shadow .3s;animation:bob 5s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  .chip:hover{border-color:var(--accent);background:#8b5cf622;box-shadow:0 0 30px #8b5cf655}
+
+  /* ---------- Contact ---------- */
+  #contact .title{margin-bottom:14px}
+  .lead{font:300 clamp(16px,1.3vw,19px)/1.5 var(--display);color:var(--muted);margin-bottom:34px;max-width:34em}
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:40px}
+  .contact-grid h3{color:var(--muted);font-weight:400;margin-bottom:12px;font-size:16px}
+  .contact-grid a,.contact-grid div>span{font:400 19px var(--display);display:block;padding:5px 0;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+  .contact-grid a:hover{color:var(--accent2)}
+  footer{padding:26px 10vw;color:var(--muted);display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);position:relative;z-index:1;font-family:var(--display)}
+  footer b{color:var(--accent2);font-weight:500}
+
+  @media (max-width:1080px){ header{grid-template-columns:1fr auto} .mail{display:none} }
+  /* ---------- Planshet va telefon ---------- */
+  @media (max-width:860px){
+    :root{--head:72px}
+    header{grid-template-columns:1fr auto;padding:0 7vw}
+    .mail,.socials{display:none}
+    #burger{display:grid;place-content:center;gap:7px;width:48px;height:48px;margin-right:-12px;background:none;border:0;color:inherit;z-index:2}
+    #burger i{width:26px;height:2px;background:currentColor;transition:transform .3s}
+    #burger[aria-expanded=true] i:first-child{transform:translateY(4.5px) rotate(45deg)}
+    #burger[aria-expanded=true] i:last-child{transform:translateY(-4.5px) rotate(-45deg)}
+    header .logo{z-index:2}
+    header nav{position:fixed;inset:0;justify-self:stretch;height:100vh;height:100dvh;flex-direction:column;justify-content:center;align-items:center;gap:34px;background:#07060af7;font-size:28px;letter-spacing:.02em;
+      opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;z-index:1}
+    header nav.open{opacity:1;visibility:visible}
+    section{padding:56px 7vw}
+    #hero{grid-template-columns:1fr;text-align:center;padding-top:var(--head);padding-bottom:50px;gap:18px;align-content:center}
+    .name{font-size:clamp(36px,11vw,64px)}
+    .role{text-align:center}
+    .roller{--h:clamp(28px,8vw,46px)}
+    .avatar{margin:auto;order:-1}
+    .avatar.wait,.avatar.is3d{width:min(84vw,46svh,460px);margin:auto}
+    .cta{position:static;margin-top:14px;gap:10px}
+    .btn{font-size:14px;padding:14px 18px}
+    .title{margin-bottom:32px}
+    #about{grid-template-columns:1fr;gap:18px}
+    .timeline::before,.timeline .fill{left:6px}
+    .job{grid-template-columns:1fr;padding-left:36px;padding-bottom:34px;gap:10px}
+    .job .left{flex-direction:column-reverse;padding:0;gap:10px}
+    .job .year{text-align:left}
+    .job p{padding:0}
+    .stack{gap:10px}
+    .chip{padding:10px 17px;font-size:15px}
+    footer{flex-direction:column;padding:32px 7vw}
+  }
+  /* Tor yoki past ekranda ishlar oddiy ro'yxat bo'ladi (JS'dagi "wide" bilan bir xil shart) */
+  @media (max-width:860px),(max-height:559px){
+    #work .pin{position:static;height:auto;padding:56px 0;overflow:visible}
+    #work .title{padding:0 7vw;font-size:clamp(32px,3.7vw,54px);margin-bottom:28px}
+    .track{flex-direction:column;width:auto;transform:none!important}
+    .card,.card.flip{width:auto;max-width:720px;border-right:0;border-bottom:1px solid var(--line);padding:26px 7vw;gap:18px;flex-direction:column}
+    .card:first-child{margin:0;border-left:0}
+    .card:last-child{margin:0;border-bottom:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+<noscript><style>#loader,#burger{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#about">Asosiy qismga o'tish</a>
+
+<!-- Loader -->
+<div id="loader" role="status" aria-label="Sayt yuklanmoqda">
+  <div class="brand" data-cfg="logo">dev.amangeldi</div>
+  <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="marquee" aria-hidden="true">IJODKOR DASTURCHI · IJODKOR DIZAYNER · IJODKOR DASTURCHI · IJODKOR DIZAYNER · IJODKOR DASTURCHI · IJODKOR DIZAYNER · IJODKOR DASTURCHI · IJODKOR DIZAYNER ·&nbsp;</div>
+  <div class="pill" aria-hidden="true"><span>YUKLANMOQDA</span><span id="pct">0%</span></div>
+</div>
+
+<div id="cursor" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="edge tl" aria-hidden="true"></div><div class="edge r" aria-hidden="true"></div>
+
+<header id="top">
+  <a href="#hero" class="logo" data-cfg="logo">dev.amangeldi</a>
+  <a href="https://t.me/the_amangeldi" class="mail" data-contact>@the_amangeldi</a>
+  <button id="burger" type="button" aria-label="Menyu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+  <nav id="nav" aria-label="Asosiy menyu">
+    <a href="#about"><span data-t="HAQIMDA">HAQIMDA</span></a>
+    <a href="#career"><span data-t="YO'LIM">YO'LIM</span></a>
+    <a href="#work"><span data-t="ISHLAR">ISHLAR</span></a>
+    <a href="#contact"><span data-t="ALOQA">ALOQA</span></a>
+  </nav>
+</header>
+
+<div class="socials">
+  <a href="#" data-social="github" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg></a>
+  <a href="#" data-social="telegram" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2l-11 6.9-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3Z"/></svg></a>
+  <a href="#" data-social="linkedin" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21h-4V9Z"/></svg></a>
+  <a href="#" data-social="instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" style="fill:currentColor;stroke:none"/></svg></a>
+</div>
+
+<main>
+<!-- HERO -->
+<section id="hero">
+  <div>
+    <p class="hello">Salom! Men</p>
+    <h1 class="name"><span data-cfg="first">AMANGELDI</span> <span data-cfg="last">ORAZBAEV</span></h1>
+  </div>
+  <div class="avatar wait" id="avatar" role="img" aria-label="Amangeldi Orazbaevning personaji"></div>
+  <div class="role">
+    <p>Ijodkor</p>
+    <div class="roller"><div><span>DASTURCHI</span><span>DIZAYNER</span></div></div>
+  </div>
+  <div class="cta"><a class="btn main" href="#work">Ishlarimni ko'rish</a><a class="btn" href="#contact">Bog'lanish</a></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <h2 class="title reveal">Men<br><em>haqimda</em></h2>
+  <p class="reveal" data-cfg="about">Men chiroyli va tez ishlaydigan veb-saytlar yarataman.</p>
+</section>
+
+<!-- CAREER -->
+<section id="career">
+  <h2 class="title center reveal">Mening<br><em>yo'lim</em></h2>
+  <div class="timeline">
+    <div class="fill" id="fill" aria-hidden="true"></div>
+    <div id="jobList"></div>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="work">
+  <div class="pin">
+    <h2 class="title">Mening <em>ishlarim</em></h2>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <h2 class="title center reveal">Mening <em>texnologiyalarim</em></h2>
+  <ul class="stack" id="stackList"></ul>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="title reveal">Keling, <em>gaplashamiz</em></h2>
+  <p class="lead reveal">Loyihangiz yoki g'oyangiz bormi? Menga yozing.</p>
+  <div class="contact-grid reveal">
+    <div><h3 id="contactKind">Telegram</h3><a href="https://t.me/the_amangeldi" data-contact>@the_amangeldi</a></div>
+    <div id="place"><h3>Manzil</h3><span data-cfg="location"></span></div>
+    <div><h3>Ijtimoiy tarmoqlar</h3>
+      <a href="#" data-social="github">GitHub ↗</a><a href="#" data-social="telegram" id="tgLink">Telegram ↗</a>
+      <a href="#" data-social="linkedin">LinkedIn ↗</a><a href="#" data-social="instagram">Instagram ↗</a></div>
+  </div>
+</section>
+</main>
+
+<footer><span>Dizayn va dastur: <b data-cfg="fullname">Amangeldi Orazbaev</b></span><span id="year"></span></footer>
+
+<script>
+/* ====== O'ZINGIZ HAQINGIZDAGI MA'LUMOTLARNI SHU YERDA O'ZGARTIRING ====== */
+const CONFIG = {
+  first: "AMANGELDI",
+  last: "ORAZBAEV",
+  avatar3d: true,                  // true — 3D personaj, false — surat
+  photo: "img/avatar.jpg",             // 3D ishlamaydigan qurilmalarda ko'rinadi. Bo'sh bo'lsa — bosh harflar
+  logo: "dev.amangeldi",
+  email: "",                       // bo'sh bo'lsa — email o'rniga Telegram ko'rsatiladi
+  telegram: "the_amangeldi",
+  location: "",                    // masalan: "Toshkent, O'zbekiston". Bo'sh bo'lsa — ko'rinmaydi
+  about: "Men chiroyli va tez ishlaydigan veb-saytlar yarataman. Dizayn va kodni birlashtirib, g'oyalarni foydalanuvchi uchun qulay va esda qoladigan tajribaga aylantiraman.",
+  social: {                        // bo'sh havolalar saytda ko'rinmaydi
+    github: "https://github.com/theamangeldi",
+    telegram: "https://t.me/the_amangeldi",
+    linkedin: "",
+    instagram: "https://www.instagram.com/the.amangeeldi/"
+  },
+  // Ish joyi yoki muhim bosqichlar. Ro'yxat bo'sh bo'lsa — bo'lim yashirinadi
+  jobs: [
+    { role: "Ta'lim portali", company: "Hamshiralik ishi", year: "NOY 2026", text: "Pediatriya va neonatologiyada hamshiralik ishi fani uchun elektron o'quv majmuasi: amaliy va nazariy darslar, slaydlar, testlar." },
+    { role: "Matematik o'yin", company: "Arqan tartısıw", year: "NOY 2026", text: "Ikki jamoa bellashadigan, to'liq qoraqalpoq tilidagi o'yin. Telefonda ikki o'yinchi bir vaqtda o'ynashi mumkin." },
+    { role: "Shaxsiy sayt", company: "dev.amangeldi", year: "DEK 2026", text: "Shu sayt: to'liq kod bilan yasalgan 3D personaj, skrollga bog'langan animatsiyalar va telefonga moslashgan dizayn." }
+  ],
+  // img: loyiha rasmi (img papkasida). Bo'sh bo'lsa — rangli namuna. url: loyiha havolasi
+  works: [
+    { name: "Hamshiralik ishi", cat: "Elektron ta'lim portali", tools: "HTML, CSS, JavaScript", img: "img/hamshiralik-ishi.jpg", url: "https://theamangeldi.github.io/hamshiralik-ishi/" },
+    { name: "Arqan tartısıw",   cat: "Matematik o'yin",         tools: "HTML, CSS, JavaScript", img: "img/arqan-tartisiw.jpg",   url: "https://theamangeldi.github.io/arqan-tartisiw/" },
+    { name: "dev.amangeldi",    cat: "Shaxsiy portfolio",       tools: "JavaScript, Three.js",  img: "img/og.jpg?v=3",               url: "https://github.com/theamangeldi/theamangeldi.github.io", link: "Kodini ko'rish" }
+  ],
+  stack: ["HTML","CSS","JavaScript","Three.js","Node.js","SQLite","Telegram Mini App","Git","GitHub"]
+};
+/* ====================================================================== */
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+root.classList.add("js");
+const set = (k,v)=>document.querySelectorAll(`[data-cfg="${k}"]`).forEach(e=>e.textContent=v);
+const cap = s=>s.charAt(0)+s.slice(1).toLowerCase();
+const fullname = cap(CONFIG.first)+" "+cap(CONFIG.last);
+["first","last","logo","location","about"].forEach(k=>set(k,CONFIG[k]));
+set("fullname",fullname);
+document.title = fullname+" — Ijodkor dasturchi";
+$("year").textContent = "© "+new Date().getFullYear();
+
+/* Aloqa */
+const ext = a=>{a.target="_blank";a.rel="noopener"};
+document.querySelectorAll("[data-contact]").forEach(a=>{
+  if(CONFIG.email){a.textContent=CONFIG.email;a.href="mailto:"+CONFIG.email}
+  else{a.textContent="@"+CONFIG.telegram;a.href="https://t.me/"+CONFIG.telegram;ext(a)}
+});
+if(CONFIG.email) $("contactKind").textContent="Email"; else $("tgLink").remove();   // Telegram ikki marta chiqmasin
+if(!CONFIG.location) $("place").remove();
+document.querySelectorAll("[data-social]").forEach(a=>{const u=CONFIG.social[a.dataset.social];
+  if(!u){a.remove();return} a.href=u;ext(a)});
+
+/* Ro'yxatlar */
+$("jobList").innerHTML = CONFIG.jobs.map(j=>`
+  <div class="job reveal">
+    <div class="left"><div><h3>${j.role}</h3><h4>${j.company}</h4></div><div class="year">${j.year}</div></div>
+    <p>${j.text}</p>
+  </div>`).join("");
+if(!CONFIG.jobs.length){$("career").hidden=true;document.querySelector('nav a[href="#career"]').remove()}
+
+$("track").innerHTML = CONFIG.works.map((w,i)=>{
+  const pic = w.img ? `<img src="${w.img}" alt="${w.name} loyihasi ekrani" width="960" height="600" loading="lazy">`
+    : `<div class="mock" style="--g:linear-gradient(${w.color||"135deg,#1e1b4b,#818cf8"})"><div class="bar"><i></i><i></i><i></i></div><div class="body">${w.name}</div></div>`;
+  return `
+  <article class="card ${i%2?"flip":""}">
+    <div>
+      <div class="head">
+        <div class="num" aria-hidden="true">${String(i+1).padStart(2,"0")}</div>
+        <div class="meta"><h3>${w.name}</h3><p>${w.cat}</p></div>
+      </div>
+      <div class="foot"><p class="tools">${w.tools}</p>${w.url?`<a class="open" href="${w.url}" target="_blank" rel="noopener" aria-label="${w.name}: ${w.link||"Saytni ochish"}">${w.link||"Saytni ochish"} ↗</a>`:""}</div>
+    </div>
+    ${w.url?`<a class="shot" href="${w.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${pic}</a>`:`<div class="shot">${pic}</div>`}
+  </article>`}).join("");
+
+$("stackList").innerHTML = CONFIG.stack.map((s,i)=>
+  `<li class="chip" style="animation-delay:${(i%5)*-.9}s">${s}</li>`).join("");
+
+/* Personaj: 3D tayyor bo'lguncha kutiladi, ishlamasa surat qo'yiladi */
+const avatar=$("avatar"); let avatarDone=false;
+function showPhoto(){
+  avatarDone=true;
+  if(avatar.classList.contains("is3d")) return;
+  avatar.classList.remove("wait");
+  avatar.innerHTML = CONFIG.photo ? `<img src="${CONFIG.photo}" alt="">` : `<b>${CONFIG.first[0]+CONFIG.last[0]}</b>`;
+}
+addEventListener("avatar:ready",()=>{avatar.classList.remove("wait");avatarDone=true});
+addEventListener("avatar:fail",showPhoto);
+if(!CONFIG.avatar3d) showPhoto();
+setTimeout(()=>{if(!avatarDone)showPhoto()},7000);
+
+/* Loader: 90% gacha o'zi boradi, qolgani personaj tayyor bo'lganda */
+let p=0; const pct=$("pct");
+const timer=setInterval(()=>{
+  p=Math.max(p,Math.min(avatarDone?100:90,p+Math.ceil(Math.random()*(avatarDone?14:6))));
+  pct.textContent=p+"%";
+  if(p===100){clearInterval(timer);setTimeout(()=>$("loader").classList.add("done"),250)}
+},50);
+
+/* Kursor + nur (birinchi harakatgacha ko'rinmaydi) */
+const cur=$("cursor"),glow=$("glow");
+let mx=0,my=0,gx=0,gy=0,raf=0;
+function follow(){
+  gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
+  glow.style.transform=`translate(${gx}px,${gy}px)`;
+  raf=Math.abs(mx-gx)+Math.abs(my-gy)>.5?requestAnimationFrame(follow):0;
+}
+addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse") return;
+  mx=e.clientX;my=e.clientY;
+  if(!root.classList.contains("mouse")){root.classList.add("mouse");gx=mx;gy=my}
+  cur.style.transform=`translate(${mx}px,${my}px)`;
+  if(!raf) raf=requestAnimationFrame(follow);
+},{passive:true});
+document.addEventListener("mouseover",e=>cur.classList.toggle("big",!!e.target.closest("a,button,.chip")));
+
+/* Telefon menyusi */
+const burger=$("burger"),nav=$("nav");
+function menu(open){nav.classList.toggle("open",open);burger.setAttribute("aria-expanded",open);document.body.classList.toggle("locked",open)}
+burger.addEventListener("click",()=>menu(!nav.classList.contains("open")));
+nav.addEventListener("click",e=>{if(e.target.closest("a"))menu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("open")){menu(false);burger.focus()}});
+
+/* Ko'rinish animatsiyasi */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* Menyuda joriy bo'lim */
+const spy=new IntersectionObserver(es=>es.forEach(e=>{
+  const a=nav.querySelector(`a[href="#${e.target.id}"]`); if(!a) return;
+  a.classList.toggle("on",e.isIntersecting);
+  e.isIntersecting?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current");
+}),{rootMargin:"-50% 0px -50% 0px"});
+document.querySelectorAll("main section").forEach(s=>spy.observe(s));
+
+/* Yo'l chizig'i + ishlarning gorizontal surilishi */
+const tl=document.querySelector(".timeline"),fill=$("fill"),work=$("work"),track=$("track"),socials=document.querySelector(".socials"),bar=$("top");
+const wide=matchMedia("(min-width:861px) and (min-height:560px)");
+let extra=0;
+function onScroll(){
+  bar.classList.toggle("solid",scrollY>40);
+  const r=tl.getBoundingClientRect();
+  if(r.height) fill.style.setProperty("--k",Math.min(1,Math.max(0,(innerHeight*.55-r.top)/r.height)));
+  const wr=work.getBoundingClientRect();
+  socials.classList.toggle("hide",wr.top<innerHeight*.6&&wr.bottom>innerHeight*.4);
+  if(wide.matches) track.style.transform=`translateX(${-Math.min(1,Math.max(0,-wr.top/(extra||1)))*extra}px)`;
+}
+function layout(){
+  extra=wide.matches?Math.max(0,track.offsetWidth-root.clientWidth):0;
+  work.style.height=wide.matches?`calc(100svh + ${extra}px)`:"";
+  if(innerWidth>860) menu(false);
+  onScroll();
+}
+let tick=0;
+addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;onScroll()})},{passive:true});
+addEventListener("resize",layout);
+new ResizeObserver(layout).observe(track);
+/* Tab bilan o'tilganda ekrandan tashqaridagi kartani ko'rsatish */
+track.addEventListener("focusin",e=>{
+  if(!wide.matches||!e.target.matches(":focus-visible")) return;
+  const c=e.target.closest(".card"); work.querySelector(".pin").scrollLeft=0;
+  scrollTo({top:work.offsetTop+Math.min(extra,Math.max(0,c.offsetLeft-innerWidth*.1))});
+});
+layout();
+</script>
+
+<!-- 3D personaj -->
+<script type="module" src="avatar3d.js?v=9" onerror="showPhoto()"></script>
+</body>
+</html>
