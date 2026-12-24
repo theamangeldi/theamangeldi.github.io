@@ -153,21 +153,20 @@
   .win::before,.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.6px) 50% 50%/30px 30px}
   .win::before{--dot:#2b2638}
   .win::after{--dot:var(--accent2);--m:radial-gradient(circle 380px at var(--gx,50%) var(--gy,50%),#000 30%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
-  .item{position:relative;z-index:1;width:min(27%,420px,46svh);min-width:250px;background:#151120;border:1px solid #3a3350;border-radius:12px;overflow:hidden;box-shadow:0 18px 44px #000a;
+  .item{position:relative;z-index:1;width:min(19%,270px,32svh);min-width:190px;touch-action:none;background:#151120;border:1px solid #3a3350;border-radius:12px;overflow:hidden;box-shadow:0 18px 44px #000a;
     transition:box-shadow .3s,border-color .3s;user-select:none;-webkit-user-select:none;cursor:grab}
-  @media (min-width:1080px){.item:nth-child(3n+1){top:-22px}.item:nth-child(3n+2){top:26px}}
+  @media (min-width:1080px){.item:nth-child(3n+1){top:-46px}.item:nth-child(3n+2){top:52px}}
   .item:hover{border-color:#6b5a9e}
   .item.drag{border-color:var(--accent2);box-shadow:0 40px 80px #000c,0 0 90px #7c3aed66;cursor:grabbing}
   .mouse .item{cursor:none}
   .item.drag *{pointer-events:none}
-  .item .bar{display:flex;align-items:center;gap:12px;padding:12px 14px;touch-action:none}
+  .item .bar{display:flex;align-items:center;gap:10px;padding:9px 12px}
   .grip{flex:none;width:12px;height:20px;background:radial-gradient(circle,#8f88a3 1.5px,transparent 2px) 0 0/6px 6.6px}
-  .item h3{font-size:16px;font-weight:500;line-height:1.25}
+  .item h3{font-size:14px;font-weight:500;line-height:1.25}
   .shot{display:block;aspect-ratio:16/10;overflow:hidden;background:#14111d;cursor:inherit}
   .shot img{display:block;width:100%;height:100%;object-fit:cover}
-  .item .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 14px}
-  .item .foot p{color:var(--muted);font-size:13px;line-height:1.4}
-  .item .open{flex:none;font:500 13px var(--display);color:var(--accent2);padding:10px 0;white-space:nowrap}
+  .item .bar p{color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}
+  .item .open{display:block;font:500 13px var(--display);color:var(--accent2);padding:10px 12px;white-space:nowrap;cursor:inherit}
   .item .open:hover{text-decoration:underline;text-underline-offset:5px}
   .item a:focus-visible{outline-offset:-3px}
   .mock{width:100%;height:100%;display:grid;place-items:center;background:var(--g);font:600 20px var(--display);color:#fff;text-align:center;padding:10px}
@@ -225,10 +224,10 @@
   }
   @media (max-width:860px){
     #work{padding:72px 5vw 56px}
-    .win{flex-direction:column;flex-wrap:nowrap;gap:22px;padding:18px 14px 64px}
-    .item,.item:nth-child(n){width:min(80%,380px);min-width:0;top:0}
-    .item:nth-child(odd){align-self:flex-start}
-    .item:nth-child(even){align-self:flex-end}
+    .win{min-height:min(560px,76svh);gap:14px;padding:14px}
+    .item{width:min(46%,230px);min-width:0}
+    .item .bar{gap:8px;padding:8px 10px}
+    .item .open{padding:11px 10px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -401,9 +400,9 @@ $("win").innerHTML = CONFIG.works.map(w=>{
   const to = `href="${w.url}" target="_blank" rel="noopener" draggable="false"`, label = w.link||"Saytni ochish";
   return `
   <article class="item">
-    <div class="bar"><i class="grip" aria-hidden="true"></i><h3>${w.name}</h3></div>
+    <div class="bar"><i class="grip" aria-hidden="true"></i><div><h3>${w.name}</h3><p>${w.cat}</p></div></div>
     ${w.url?`<a class="shot" ${to} tabindex="-1" aria-hidden="true">${pic}</a>`:`<div class="shot">${pic}</div>`}
-    <div class="foot"><p>${w.cat}</p>${w.url?`<a class="open" ${to} aria-label="${w.name}: ${label}">${label} ↗</a>`:""}</div>
+    ${w.url?`<a class="open" ${to} aria-label="${w.name}: ${label}">${label} ↗</a>`:""}
   </article>`}).join("");
 
 $("stackList").innerHTML = CONFIG.stack.map((s,i)=>
@@ -445,7 +444,7 @@ addEventListener("pointermove",e=>{
   cur.style.transform=`translate(${mx}px,${my}px)`;
   if(!raf) raf=requestAnimationFrame(follow);
 },{passive:true});
-document.addEventListener("mouseover",e=>cur.classList.toggle("big",!!e.target.closest("a,button,.chip,.item .bar")));
+document.addEventListener("mouseover",e=>cur.classList.toggle("big",!!e.target.closest("a,button,.chip")));
 
 /* Telefon menyusi */
 const burger=$("burger"),nav=$("nav");
@@ -478,7 +477,7 @@ function onScroll(){
 let tick=0;
 addEventListener("scroll",()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;onScroll()})},{passive:true});
 
-/* Ishlar oynasi: har bir loyiha alohida suriladi, bir-birini itaradi, oynadan chiqmaydi.
+/* Ishlar oynasi: har bir loyiha alohida va erkin suriladi, faqat oynadan chiqib ketmaydi.
    x,y — joyidan siljish; vx,vy — tezlik; rx,ry — qiyshayish */
 const win=$("win"),calm=matchMedia("(prefers-reduced-motion:reduce)");
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -486,7 +485,7 @@ const items=[...win.children].map(el=>({el,x:0,y:0,vx:0,vy:0,rx:0,ry:0}));
 let grab=null,held=null,tx=0,ty=0,wraf=0,last=0,top_=1;
 if(!items.length) work.style.display="none";
 function measure(){
-  const W=win.clientWidth,H=win.clientHeight,g=8;
+  const W=win.clientWidth,H=win.clientHeight,g=0;
   items.forEach(o=>{const e=o.el; o.w=e.offsetWidth;o.h=e.offsetHeight;o.l=e.offsetLeft;o.t=e.offsetTop;
     o.x0=g-o.l;o.x1=Math.max(o.x0,W-o.w-g-o.l);o.y0=g-o.t;o.y1=Math.max(o.y0,H-o.h-g-o.t)});
 }
@@ -494,45 +493,20 @@ function keep(o){                                       // oyna chetidan qaytish
   if(o.x<o.x0||o.x>o.x1){o.x=clamp(o.x,o.x0,o.x1);o.vx*=-.55}
   if(o.y<o.y0||o.y>o.y1){o.y=clamp(o.y,o.y0,o.y1);o.vy*=-.55}
 }
-function push(a,b,k){                                   // ustma-ust tushsa, ikkisini ajratish
-  const g=14,dx=(b.l+b.x+b.w/2)-(a.l+a.x+a.w/2),dy=(b.t+b.y+b.h/2)-(a.t+a.y+a.h/2);
-  const ox=(a.w+b.w)/2+g-Math.abs(dx),oy=(a.h+b.h)/2+g-Math.abs(dy);
-  if(ox<=0||oy<=0) return;
-  // qaysi tomonda joy bo'lsa, o'sha tomonga
-  const room=(o,ax,s)=>ax==="x"?(s>0?o.x1-o.x:o.x-o.x0):(s>0?o.y1-o.y:o.y-o.y0);
-  const sx=dx<0?-1:1,sy=dy<0?-1:1;
-  const fits=(ax,s,o)=>(a===held?0:room(a,ax,-s))+(b===held?0:room(b,ax,s))>=o-1;
-  let ax=ox<oy?"x":"y",s=ax==="x"?sx:sy;
-  if(!fits(ax,s,ax==="x"?ox:oy)){
-    const other=ax==="x"?"y":"x",so=other==="x"?sx:sy;
-    if(fits(other,so,other==="x"?ox:oy)){ax=other;s=so}
-    else if(ax==="x"){s=-s}                            // joy yo'q — boshqa yonidan o'tkazib yuborish
-  }
-  const d=Math.max(ax==="x"?ox:oy,1)*(1-Math.pow(.8,k))*s;
-  const ra=a===held?0:clamp(room(a,ax,-s),0,Math.abs(d)),rb=b===held?0:clamp(room(b,ax,s),0,Math.abs(d));
-  const all=ra+rb||1,m=Math.min(Math.abs(d),ra+rb);
-  a[ax]-=s*m*ra/all; b[ax]+=s*m*rb/all;
-  moved+=m;
-}
-let moved=0,jam=0,age=0;                                   // jam: joy yetmay tiqilib qolgan kadrlar soni
 function paint(o){
   o.el.style.transform=`perspective(900px) translate3d(${o.x}px,${o.y}px,0) rotateX(${o.rx}deg) rotateY(${o.ry}deg)`;
 }
 function step(now){
-  const k=clamp((now-last)/16.7,.2,3),m=calm.matches?0:1; last=now; moved=0;
-  const home=jam>80&&!held;                             // tiqilsa, hammasi ohista o'z joyiga qaytadi
+  const k=clamp((now-last)/16.7,.2,3),m=calm.matches?0:1; last=now;
   items.forEach(o=>{
     if(o===held){
       const s=m?1-Math.pow(.62,k):1,dx=(tx-o.x)*s,dy=(ty-o.y)*s;
       o.x+=dx;o.y+=dy;o.vx=dx/k;o.vy=dy/k;
-    }else if(home){
-      const s=m?1-Math.pow(.86,k):1; o.x-=o.x*s;o.y-=o.y*s;o.vx=o.vy=0; moved+=Math.abs(o.x)+Math.abs(o.y);
     }else{
-      const f=Math.pow(.93,k)*m; o.x+=o.vx*k*m;o.y+=o.vy*k*m;o.vx*=f;o.vy*=f;keep(o);
+      const f=Math.pow(.955,k)*m; o.x+=o.vx*k*m;o.y+=o.vy*k*m;o.vx*=f;o.vy*=f;keep(o);
     }
   });
-  if(!home) for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++) push(items[i],items[j],k);
-  let live=moved>.05; jam=held||!live?0:home||moved>2*k?jam+1:Math.max(0,jam-1);
+  let live=false;
   const e=1-Math.pow(.8,k);
   items.forEach(o=>{
     o.ry+=(clamp(o.vx*.8,-18,18)*m-o.ry)*e;o.rx+=(clamp(-o.vy*.8,-18,18)*m-o.rx)*e;
@@ -540,16 +514,13 @@ function step(now){
     paint(o);
   });
   const g=held||glowOn; if(g){win.style.setProperty("--gx",g.l+g.x+g.w/2+"px");win.style.setProperty("--gy",g.t+g.y+g.h/2+"px")}
-  age=held?0:age+1; if(age>160&&!home&&moved<=2*k) live=false;   // mayda siljishlar cheksiz davom etmasin
-  if(!live) jam=0;
   wraf=live||held?requestAnimationFrame(step):0;
 }
 let glowOn=null;
-function wake(){if(!wraf){age=0;last=performance.now();wraf=requestAnimationFrame(step)}}
+function wake(){if(!wraf){last=performance.now();wraf=requestAnimationFrame(step)}}
 win.addEventListener("dragstart",e=>e.preventDefault());
 items.forEach(o=>o.el.addEventListener("pointerdown",e=>{
   if(grab||e.button) return;
-  if(e.pointerType==="touch"&&!e.target.closest(".bar")) return;       // telefonda rasm ustida sahifa aylanaveradi
   measure();grab={o,id:e.pointerId,px:e.clientX,py:e.clientY,x:o.x,y:o.y};
 }));
 addEventListener("pointermove",e=>{
