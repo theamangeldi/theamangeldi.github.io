@@ -3,7 +3,7 @@
    Bosh: head3d.js. Smoking, yorug'lik va harakatlar: shu faylda
    ===================================================================== */
 import * as THREE from "three";
-import { buildHead, COLORS } from "./head3d.js?v=5";
+import { buildHead, COLORS } from "./head3d.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const cfg = typeof CONFIG !== "undefined" ? CONFIG : { avatar3d: true };
